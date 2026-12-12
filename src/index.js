@@ -1,4 +1,5 @@
 import promptSync from 'prompt-sync';
+import chalk from 'chalk';
 import { parseCommand } from './command-parser.js';
 import { handleTraineeCommand } from './traineeCommands.js';
 import { handleCourseCommand } from './courseCommands.js';
@@ -20,14 +21,18 @@ while (isRunning) {
     continue;
   }
   const { subcommand, args } = parsedCommand;
-  switch (parsedCommand.command) {
-    case 'TRAINEE':
-      handleTraineeCommand(subcommand, args);
-      break;
-    case 'COURSE':
-      handleCourseCommand(subcommand, args);
-      break;
-    default:
-      console.log('Unknown command');
+  try {
+    switch (parsedCommand.command) {
+      case 'TRAINEE':
+        handleTraineeCommand(subcommand, args);
+        break;
+      case 'COURSE':
+        handleCourseCommand(subcommand, args);
+        break;
+      default:
+        console.log(chalk.red('Unknown command'));
+    }
+  } catch (error) {
+    console.log(chalk.red(error.message));
   }
 }
