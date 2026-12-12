@@ -209,27 +209,27 @@ function getAllCourses() {
 
 export function handleCourseCommand(subcommand, args) {
   switch (subcommand) {
-    case 'add':
+    case 'ADD':
       addCourse(args);
       break;
-    case 'update':
+    case 'UPDATE':
       updateCourse(args);
       break;
-    case 'delete':
+    case 'DELETE':
       deleteCourse(args);
       break;
-    case 'join':
+    case 'JOIN':
       joinCourse(args);
       break;
-    case 'leave':
+    case 'LEAVE':
       leaveCourse(args);
       break;
-    case 'get':
+    case 'GET':
       getCourse(args);
       break;
-    case 'getAll':
+    case 'GETALL':
       if (args.length !== 0) {
-        throw new Error(`The getAll command does not accept arguments.`);
+        throw new Error(`The GETALL command does not accept arguments.`);
       }
       getAllCourses();
       break;
