@@ -1,4 +1,9 @@
-import { saveTraineeData, loadTraineeData, loadCourseData } from './storage.js';
+import {
+  saveTraineeData,
+  loadTraineeData,
+  loadCourseData,
+  saveCourseData,
+} from './storage.js';
 
 function addTrainee(firstName, lastName) {
   if (!firstName || !lastName) {
@@ -55,7 +60,18 @@ function deleteTrainee(id) {
   const updatedTrainees = trainees.filter(
     (trainee) => trainee.id !== traineeId
   );
+  const courses = loadCourseData();
+
+  const updatedCourses = courses.map((course) => {
+    return {
+      ...course,
+      participants: course.participants.filter(
+        (participant) => participant !== traineeId
+      ),
+    };
+  });
   saveTraineeData(updatedTrainees);
+  saveCourseData(updatedCourses);
   console.log(`DELETED: ${traineeId} ${trainee.firstName} ${trainee.lastName}`);
 }
 
@@ -99,7 +115,29 @@ function fetchAllTrainees() {
   const totalTrainees = sortedTrainees.length;
   console.log(`Total: ${totalTrainees}`);
 }
-
+function searchTrainees(query) {
+  let trimmedQuery = query.trim();
+  if (trimmedQuery === undefined || trimmedQuery === '') {
+    throw new Error('Must provide a query');
+  }
+  const trainees = loadTraineeData();
+  const filteredTrainees = trainees.filter((trainee) => {
+    const { firstName, lastName } = trainee;
+    if (
+      firstName.toLowerCase().includes(trimmedQuery.toLowerCase()) ||
+      lastName.toLowerCase().includes(trimmedQuery.toLowerCase())
+    ) {
+      return true;
+    }
+  });
+  console.log('Results:');
+  filteredTrainees.forEach((trainee) => {
+    console.log(`${trainee.id} ${trainee.firstName} ${trainee.lastName}`);
+  });
+  const totalTrainees = filteredTrainees.length;
+  console.log(`Total: ${totalTrainees}`);
+  return filteredTrainees;
+}
 export function handleTraineeCommand(subcommand, args) {
   switch (subcommand) {
     case 'ADD':
@@ -116,6 +154,9 @@ export function handleTraineeCommand(subcommand, args) {
       break;
     case 'GETALL':
       fetchAllTrainees();
+      break;
+    case 'SEARCH':
+      searchTrainees(args[0]);
       break;
     default:
       throw new Error(`Unknown trainee subcommand: ${subcommand}`);
