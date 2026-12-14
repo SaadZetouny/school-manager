@@ -1,4 +1,9 @@
-import { saveTraineeData, loadTraineeData, loadCourseData } from './storage.js';
+import {
+  saveTraineeData,
+  loadTraineeData,
+  loadCourseData,
+  saveCourseData,
+} from './storage.js';
 
 function addTrainee(firstName, lastName) {
   if (!firstName || !lastName) {
@@ -55,7 +60,18 @@ function deleteTrainee(id) {
   const updatedTrainees = trainees.filter(
     (trainee) => trainee.id !== traineeId
   );
+  const courses = loadCourseData();
+
+  const updatedCourses = courses.map((course) => {
+    return {
+      ...course,
+      participants: course.participants.filter(
+        (participant) => participant !== traineeId
+      ),
+    };
+  });
   saveTraineeData(updatedTrainees);
+  saveCourseData(updatedCourses);
   console.log(`DELETED: ${traineeId} ${trainee.firstName} ${trainee.lastName}`);
 }
 
