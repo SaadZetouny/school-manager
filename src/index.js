@@ -33,6 +33,6 @@ while (isRunning) {
         console.log(chalk.red('Unknown command'));
     }
   } catch (error) {
-    console.log(chalk.red(error.message));
+    console.log(chalk.red(`ERROR: ${error.message}`));
   }
 }
