@@ -298,6 +298,6 @@ export function exportHTML(subcommand, args) {
   </main>
   </body>
   </html>`;
-  fs.writeFileSync(`../${fileName}`, finalHTML);
+  fs.writeFileSync(`../${fileName}.html`, finalHTML);
   console.log(`SAVED ${fileName}`);
 }

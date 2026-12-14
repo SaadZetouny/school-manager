@@ -3,9 +3,6 @@
     "id": 87421,
     "name": "Intro to JavaScript",
     "startDate": "2027-02-01",
-    "participants": [
-      12345,
-      12346
-    ]
+    "participants": [12345, 12346]
   }
 ]
