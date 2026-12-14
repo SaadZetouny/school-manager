@@ -2,8 +2,7 @@ import { saveTraineeData, loadTraineeData, loadCourseData } from './storage.js';
 
 function addTrainee(firstName, lastName) {
   if (!firstName || !lastName) {
-    console.log('ERROR: Must provide first and last name');
-    return;
+    throw new Error('Must provide first and last name');
   }
   const trainees = loadTraineeData();
   let id;
@@ -23,19 +22,16 @@ function addTrainee(firstName, lastName) {
 
 function updateTrainee(id, firstName, lastName) {
   if (id === undefined || !firstName || !lastName) {
-    console.log('ERROR: Must provide ID, first name and last name');
-    return;
+    throw new Error('Must provide ID, first name and last name');
   }
   const trainees = loadTraineeData();
   const traineeId = Number(id);
   if (!Number.isInteger(traineeId)) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
-    return;
+    throw new Error(`Trainee with ID ${id} does not exist`);
   }
   const trainee = trainees.find((trainee) => trainee.id === traineeId);
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
-    return;
+    throw new Error(`Trainee with ID ${id} does not exist`);
   }
   trainee.firstName = firstName;
   trainee.lastName = lastName;
@@ -45,42 +41,36 @@ function updateTrainee(id, firstName, lastName) {
 
 function deleteTrainee(id) {
   if (id === undefined) {
-    console.log('ERROR: Must provide ID');
-    return;
+    throw new Error('Must provide ID');
   }
   const traineeId = Number(id);
   if (!Number.isInteger(traineeId)) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
-    return;
+    throw new Error(`Trainee with ID ${id} does not exist`);
   }
   const trainees = loadTraineeData();
   const trainee = trainees.find((trainee) => trainee.id === traineeId);
+  if (!trainee) {
+    throw new Error(`Trainee with ID ${id} does not exist`);
+  }
   const updatedTrainees = trainees.filter(
     (trainee) => trainee.id !== traineeId
   );
-  if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
-    return;
-  }
   saveTraineeData(updatedTrainees);
   console.log(`DELETED: ${traineeId} ${trainee.firstName} ${trainee.lastName}`);
 }
 
 function fetchTrainee(id) {
   if (id === undefined) {
-    console.log('ERROR: Must provide ID');
-    return;
+    throw new Error('Must provide ID');
   }
   const trainees = loadTraineeData();
   const traineeId = Number(id);
   if (!Number.isInteger(traineeId)) {
-    console.log(`ERROR: Trainee with ID ${id} does not exist`);
-    return;
+    throw new Error(`Trainee with ID ${id} does not exist`);
   }
   const trainee = trainees.find((trainee) => trainee.id === traineeId);
   if (!trainee) {
-    console.log(`ERROR: Trainee with ID ${traineeId} does not exist`);
-    return;
+    throw new Error(`Trainee with ID ${traineeId} does not exist`);
   }
   const courses = loadCourseData();
   const traineeCourses = courses.filter((course) =>
@@ -127,5 +117,7 @@ export function handleTraineeCommand(subcommand, args) {
     case 'GETALL':
       fetchAllTrainees();
       break;
+    default:
+      throw new Error(`Unknown trainee subcommand: ${subcommand}`);
   }
 }
