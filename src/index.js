@@ -11,7 +11,7 @@ const prompt = promptSync();
 let isRunning = true;
 while (isRunning) {
   const userInput = prompt('> ');
-  if (userInput === 'QUIT' || userInput === 'q') {
+  if (userInput === 'QUIT' || userInput === 'q' || userInput === null) {
     isRunning = false;
     console.log('Goodbye!');
     continue;
