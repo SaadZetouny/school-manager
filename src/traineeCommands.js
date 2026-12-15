@@ -116,8 +116,11 @@ function fetchAllTrainees() {
   console.log(`Total: ${totalTrainees}`);
 }
 function searchTrainees(query) {
-  let trimmedQuery = query.trim();
-  if (trimmedQuery === undefined || trimmedQuery === '') {
+  if (query === undefined) {
+    throw new Error('Must provide a query');
+  }
+  const trimmedQuery = query.trim();
+  if (trimmedQuery === '') {
     throw new Error('Must provide a query');
   }
   const trainees = loadTraineeData();
