@@ -1,45 +1,103 @@
-# School Management CLI
+# School Manager
 
-This is a template for a school management CLI application. The application will allow users to manage courses and trainees through a command-line interface.
-Project specification and requirements can be found in the following link: https://hub.hackyourfuture.nl/core-program-week-7
+A command-line application for managing a school's trainees and courses. You can create, update, delete and view trainees and courses, and add trainees to courses or remove them. All data is saved locally in JSON files, so it is still there the next time you start the app.
 
-## Setup
+## Getting started
 
-1. Click on "Use this template" to create a new repository on your GitHub account based on this template. ![template](./assets/template.png)
-2. Clone the newly created repository to your local machine.
-3. Install the dependencies by running `npm install` in the terminal.
-4. Start the application by running `npm start` in the terminal.
+You need [Node.js](https://nodejs.org/) installed.
 
-## Tests
+```
+npm install
+npm start
+```
 
-To run the tests, use the command `npm test` in the terminal. This will execute all the test files in the `tests` directory.
+The app shows a prompt (`>`). Type a command and press Enter. Type `QUIT` or `q` (or press `Ctrl+C`) to exit.
 
-## Folder Structure
+```
+> TRAINEE ADD John Doe
+CREATED: 12345 John Doe
+> q
+```
 
-- `src`: directory contains all the source code for your application. Those are the JavaScript files that will implement the logic for your CLI application.
-- `tests`: directory contains all the test files for your application.
-- `data`: directory will contain the data of the trainees and courses. This is where the data is saved.
+## Running the tests
 
-## Architecture
+```
+npm test
+```
 
-High level of the architecture of the application
+## How commands work
 
-![Diagram of the architecture](./assets/architecture-chart.png)
+Commands have the format `<COMMAND> <SUB_COMMAND> <PARAMETER1> <PARAMETER2> ...`
 
-As you can see, the application is divided into several components:
+- Commands and parameters are separated by one space and contain no spaces.
+- Commands are case sensitive: `TRAINEE ADD` works, `trainee add` does not.
+- Errors are shown in red and start with `ERROR:`.
 
-- **Command Parser**: Responsible for parsing the user input, extracting the command, subcommand, and arguments, and returning them in a structured format.
+## Commands
 
-- **Course/Trainee Command handler**: Reads the subcommand and calls the appropriate function with the arguments.
+### Trainees
 
-- **Storage**: Responsible for saving and loading data from a file. This will be used to persist the courses and trainee data.
+| Command                                      | What it does                                                                                  |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `TRAINEE ADD <firstName> <lastName>`         | Creates a trainee with a random unique ID                                                     |
+| `TRAINEE UPDATE <ID> <firstName> <lastName>` | Updates a trainee's name                                                                      |
+| `TRAINEE DELETE <ID>`                        | Deletes a trainee                                                                             |
+| `TRAINEE GET <ID>`                           | Shows a trainee and the courses they take (`Courses: None` if there are none)                 |
+| `TRAINEE GETALL`                             | Lists all trainees sorted by last name, with the total                                        |
+| `TRAINEE SEARCH <query>`                     | Lists trainees whose first or last name contains the query (case insensitive), with the total |
 
-## Source files
+### Courses
 
-- `index.js`: The entry point of your application. It will ask the user for input, parse the command, and call the appropriate handler trainees handler / mentor handler based on the command.
-- `command-parser.js`: Contains the logic to parse (read and process) the user input.
-- `traineeCommands.js`: Contains functions related to trainee management, such as adding a trainee, listing trainees, etc.
-- `courseCommands.js`: Contains functions related to course management, such as adding a course, listing courses, etc.
-- `storage.js`: Contains functions to save and load data from a JSON file, which will be used to persist the courses and trainee data.
+| Command                                 | What it does                                                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `COURSE ADD <name> <startDate>`         | Creates a course with a random unique ID. The date format is `yyyy-MM-dd`                                       |
+| `COURSE UPDATE <ID> <name> <startDate>` | Updates a course's name and start date                                                                          |
+| `COURSE DELETE <ID>`                    | Deletes a course                                                                                                |
+| `COURSE JOIN <courseID> <traineeID>`    | Adds a trainee to a course                                                                                      |
+| `COURSE LEAVE <courseID> <traineeID>`   | Removes a trainee from a course                                                                                 |
+| `COURSE GET <ID>`                       | Shows a course and its participants                                                                             |
+| `COURSE GETALL`                         | Lists all courses sorted by start date, with the number of participants (`FULL` for full courses) and the total |
 
-You may create additional files if needed.
+### Export
+
+| Command                  | What it does                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `EXPORT HTML <fileName>` | Saves a styled HTML report of all trainees and courses and prints `SAVED <fileName>` |
+
+The report is saved in the parent folder (`../`) of the folder you started the app from. Open it in a browser to view it.
+
+## Rules
+
+- A trainee can join at most **5 courses**.
+- A course can have at most **20 participants**.
+- A trainee can't join the same course twice.
+- IDs are random numbers between 0 and 99999.
+
+## Data
+
+Trainees and courses are stored as JSON in the `data` folder (`trainees.json` and `courses.json`). A course keeps a list of the IDs of its participants.
+
+```json
+{
+  "id": 87421,
+  "name": "Intro to JavaScript",
+  "startDate": "2027-02-01",
+  "participants": [12345, 12346]
+}
+```
+
+## Project structure
+
+| File                     | Responsibility                                     |
+| ------------------------ | -------------------------------------------------- |
+| `src/index.js`           | Starts the app and runs the input loop             |
+| `src/command-parser.js`  | Splits the input and sends it to the right command |
+| `src/traineeCommands.js` | Trainee commands                                   |
+| `src/courseCommands.js`  | Course commands                                    |
+| `src/exportHTML.js`      | Builds and saves the HTML report                   |
+| `src/storage.js`         | Loads and saves the JSON data                      |
+| `tests/`                 | Unit tests                                         |
+
+## Code style
+
+Code is formatted with [Prettier](https://prettier.io/).
